@@ -23,6 +23,9 @@ namespace Casino.Player
 
         public void TakeDamage(float damage)
         {
+            if (_health <= 0)
+                return;
+
             _health -= damage;
             if(!damageSound.isPlaying)
                 damageSound.Play();

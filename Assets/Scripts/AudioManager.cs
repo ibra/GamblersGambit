@@ -10,14 +10,20 @@ namespace Casino.Audio
         
         private void Awake()
         {
-            DontDestroyOnLoad(gameObject);
-            if (instance == null)
-                instance = this;
-            else
+            if (instance != null)
             {
                 Destroy(gameObject);
+                return;
             }
+            instance = this;
+            DontDestroyOnLoad(gameObject);
             SceneManager.sceneLoaded += CheckForMenu;
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this)
+                SceneManager.sceneLoaded -= CheckForMenu;
         }
 
         private void CheckForMenu(Scene scene, LoadSceneMode mode)

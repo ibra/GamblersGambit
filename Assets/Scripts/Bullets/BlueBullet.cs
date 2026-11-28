@@ -1,49 +1,40 @@
-using System;
+using System.Collections.Generic;
 using Casino.Enemies;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Casino.Bullets
 {
     public class BlueBullet : Bullet
     {
-        private bool _doingSplash; 
-        
-        [SerializeField] private float lifetime = 2f;
+        [SerializeField] private float splashRadius = 1.5f;
         [SerializeField] private GameObject blueExplosion;
 
-        protected override void Update()
-        {
-            if(!_doingSplash)
-                transform.position += transform.up * (speed * Time.deltaTime);
-        }
         protected override void OnTriggerEnter2D(Collider2D col)
         {
-            if (col.TryGetComponent(out Enemy enemy))
+            if (Hit)
+                return;
+
+            if (col.TryGetComponent(out Enemy _) || col.CompareTag("Obstructive"))
             {
-                enemy.TakeDamage(damage);
+                Hit = true;
                 DoSplashDamage();
-                Destroy(gameObject, lifetime);
+                Destroy(gameObject);
             }
-            if (col.CompareTag("Obstructive"))
-            {
-                DoSplashDamage();
-                Destroy(gameObject, lifetime);
-            }
-            Destroy(gameObject,5f);
         }
 
         private void DoSplashDamage()
         {
-            _doingSplash = true;
-            GetComponentInChildren<SpriteRenderer>().enabled = false;
             GameObject explosion = Instantiate(blueExplosion, transform.position, Quaternion.identity);
             Destroy(explosion, 0.8f);
-            Collider2D[] collidedObjects = Physics2D.OverlapCircleAll(transform.position, 1.5f);
+
+            // enemies can have more than one collider, each enemy only takes the splash once
+            List<Enemy> damagedEnemies = new List<Enemy>();
+            Collider2D[] collidedObjects = Physics2D.OverlapCircleAll(transform.position, splashRadius);
             foreach (Collider2D collider in collidedObjects)
             {
-                if (collider.TryGetComponent(out Enemy splashEnemy))
+                if (collider.TryGetComponent(out Enemy splashEnemy) && !damagedEnemies.Contains(splashEnemy))
                 {
+                    damagedEnemies.Add(splashEnemy);
                     splashEnemy.TakeDamage(damage);
                 }
             }

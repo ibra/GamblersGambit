@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using Casino.Bullets;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +24,7 @@ namespace Casino.Player
         [Header("Bullet Randomness")]
         private int _bulletType;
         [SerializeField] private GameObject[] bulletPrefab;
+        [SerializeField] private float jackpotDamageMultiplier = 2f;
 
         [Header("Gun")]
         [SerializeField] private Sprite[] gunSprites;
@@ -69,11 +71,17 @@ namespace Casino.Player
 
         private void HandleShooting()
         {
+            if (Time.timeScale == 0f)
+                return;
+
             if (Input.GetMouseButtonDown(0))
             {
                 if (_bullets > 0)
                 {
-                    GameObject bullet = Instantiate(bulletPrefab[_bulletType], nozzle.position, nozzle.rotation);
+                    Bullet bullet = Instantiate(bulletPrefab[_bulletType], nozzle.position, nozzle.rotation).GetComponent<Bullet>();
+                    // bullet types 4-6 are the three of a kind rolls
+                    if (_bulletType > 3)
+                        bullet.damage *= jackpotDamageMultiplier;
                     _bullets--;
                 }
                 else if (_bullets <= 0 && !_reloading)

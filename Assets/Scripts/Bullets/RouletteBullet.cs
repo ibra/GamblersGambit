@@ -8,13 +8,20 @@ namespace Casino
     {
         protected override void OnTriggerEnter2D(Collider2D col)
         {
+            if (Hit)
+                return;
+
             if (col.TryGetComponent(out PlayerHealth health))
             {
+                Hit = true;
                 health.TakeDamage(damage);
                 Destroy(gameObject);
             }
-            if(col.CompareTag("Obstructive"))
+            else if (col.CompareTag("Obstructive"))
+            {
+                Hit = true;
                 Destroy(gameObject);
+            }
         }
     }
 }

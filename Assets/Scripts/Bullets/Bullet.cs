@@ -8,6 +8,8 @@ namespace Casino.Bullets
         [SerializeField] public float damage = 5f;
         [SerializeField] public float speed;
 
+        protected bool Hit;
+
         protected virtual void OnEnable()
         {
             Destroy(gameObject, 5f);
@@ -20,13 +22,20 @@ namespace Casino.Bullets
 
         protected virtual void OnTriggerEnter2D(Collider2D col)
         {
+            if (Hit)
+                return;
+
             if (col.TryGetComponent(out Enemy enemy))
             {
+                Hit = true;
                 enemy.TakeDamage(damage);
                 Destroy(gameObject);
             }
-            if(col.CompareTag("Obstructive"))
+            else if (col.CompareTag("Obstructive"))
+            {
+                Hit = true;
                 Destroy(gameObject);
+            }
         }
     }
 }
