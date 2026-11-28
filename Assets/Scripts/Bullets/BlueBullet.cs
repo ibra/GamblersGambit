@@ -7,6 +7,7 @@ namespace Casino.Bullets
     public class BlueBullet : Bullet
     {
         [SerializeField] private float splashRadius = 1.5f;
+        [SerializeField] private float jackpotRadiusMultiplier = 1.6f;
         [SerializeField] private GameObject blueExplosion;
 
         protected override void OnTriggerEnter2D(Collider2D col)
@@ -24,12 +25,14 @@ namespace Casino.Bullets
 
         private void DoSplashDamage()
         {
+            float radiusMultiplier = jackpot ? jackpotRadiusMultiplier : 1f;
+
             GameObject explosion = Instantiate(blueExplosion, transform.position, Quaternion.identity);
+            explosion.transform.localScale *= radiusMultiplier;
             Destroy(explosion, 0.8f);
 
-            // enemies can have more than one collider, each enemy only takes the splash once
             List<Enemy> damagedEnemies = new List<Enemy>();
-            Collider2D[] collidedObjects = Physics2D.OverlapCircleAll(transform.position, splashRadius);
+            Collider2D[] collidedObjects = Physics2D.OverlapCircleAll(transform.position, splashRadius * radiusMultiplier);
             foreach (Collider2D collider in collidedObjects)
             {
                 if (collider.TryGetComponent(out Enemy splashEnemy) && !damagedEnemies.Contains(splashEnemy))

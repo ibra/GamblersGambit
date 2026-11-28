@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Linq;
 using Casino.Audio;
+using Casino.Bullets;
+using Casino.General;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,7 +30,19 @@ namespace Casino.Player
         [SerializeField] private AudioClip emptySound;
 
         [Header("Gun")]
+        private const float PixelsPerUnit = 32f;
         [SerializeField] private Sprite[] gunSprites;
+        [SerializeField] private float holdDistance = 5f;
+
+        [Header("Jackpot")]
+        private bool _jackpot;
+        private Color _bulletTextColor;
+        private Coroutine _jackpotCelebration;
+        [SerializeField] private AudioClip jackpotSound;
+        [SerializeField] private AudioClip jackpotShootSound;
+        [SerializeField] private Color jackpotColor = new Color(1f, 0.84f, 0.2f);
+        [SerializeField] private float jackpotBulletScale = 1.3f;
+        [SerializeField] private float jackpotCelebrationTime = 1.2f;
 
         [Header("Reloading")]
         private bool _reloading;
@@ -47,6 +61,7 @@ namespace Casino.Player
             _bullets = maxBullets;
             _camera = Camera.main;
             _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            _bulletTextColor = bulletText.color;
         }
 
         private void Start()
@@ -55,7 +70,6 @@ namespace Casino.Player
             {
                 slotMachineUIImages[i] = slotMachineUIAnimator[i].transform.GetComponent<Image>();
             }
-            // the first magazine is rolled like any other, no shooting until the slots land
             StartCoroutine(Reload());
         }
 
@@ -84,8 +98,14 @@ namespace Casino.Player
                 }
                 else if (_bullets > 0)
                 {
-                    Instantiate(bulletPrefab[_bulletType], nozzle.position, nozzle.rotation);
-                    AudioManager.PlaySound(shootSound);
+                    Bullet bullet = Instantiate(bulletPrefab[_bulletType], nozzle.position, nozzle.rotation).GetComponent<Bullet>();
+                    if (_jackpot)
+                    {
+                        bullet.jackpot = true;
+                        bullet.transform.localScale *= jackpotBulletScale;
+                        CameraShake.Shake(0.08f, 0.04f);
+                    }
+                    AudioManager.PlaySound(_jackpot ? jackpotShootSound : shootSound);
                     _bullets--;
                 }
                 else
@@ -116,6 +136,9 @@ namespace Casino.Player
 
         private void GetRandomBulletType()
         {
+            StopJackpotCelebration();
+            _jackpot = false;
+            bulletText.color = _bulletTextColor;
             foreach (Animator animator in slotMachineUIAnimator)
             {
                 animator.enabled = true;
@@ -178,6 +201,54 @@ namespace Casino.Player
                     _ => image.sprite
                 };
             }
+
+            _jackpot = _bulletType > 3;
+            if (_jackpot)
+                _jackpotCelebration = StartCoroutine(CelebrateJackpot());
+        }
+
+        private IEnumerator CelebrateJackpot()
+        {
+            AudioManager.PlaySound(jackpotSound);
+            CameraShake.Shake(0.4f, 0.15f);
+            bulletText.color = jackpotColor;
+
+            float time = 0f;
+            while (time < jackpotCelebrationTime)
+            {
+                for (int i = 0; i < slotMachineUIImages.Length; i++)
+                {
+                    float pulse = Mathf.Abs(Mathf.Sin((time * 4f - i * 0.15f) * Mathf.PI));
+                    slotMachineUIImages[i].transform.localScale = Vector3.one * (1f + 0.4f * pulse);
+                    slotMachineUIImages[i].color = Color.Lerp(Color.white, jackpotColor, pulse);
+                }
+                bulletText.transform.localScale = Vector3.one * (1f + 0.25f * Mathf.Abs(Mathf.Sin(time * 4f * Mathf.PI)));
+
+                time += Time.deltaTime;
+                yield return null;
+            }
+
+            _jackpotCelebration = null;
+            ResetJackpotFeedback();
+        }
+
+        private void StopJackpotCelebration()
+        {
+            if (_jackpotCelebration != null)
+                StopCoroutine(_jackpotCelebration);
+
+            _jackpotCelebration = null;
+            ResetJackpotFeedback();
+        }
+
+        private void ResetJackpotFeedback()
+        {
+            foreach (Image image in slotMachineUIImages)
+            {
+                image.transform.localScale = Vector3.one;
+                image.color = Color.white;
+            }
+            bulletText.transform.localScale = Vector3.one;
         }
         private void UpdateSprite(Vector2 direction)
         {
@@ -203,11 +274,13 @@ namespace Casino.Player
             else                                        // Down-Right
                 sprite = gunSprites[7];
 
-            // the player sprite sits on order 4 and the tilemaps go up to 2,
-            // so the gun is only tucked behind the player while they face up
             _spriteRenderer.sortingOrder = (angle > 45f && angle < 135f) ? 3 : 5;
 
             _spriteRenderer.sprite = sprite;
+
+            float snappedAngle = Mathf.Round(angle / 45f) * 45f;
+            float holdOffset = Mathf.Round(Mathf.Cos(snappedAngle * Mathf.Deg2Rad) * holdDistance) / PixelsPerUnit;
+            _spriteRenderer.transform.localPosition = new Vector3(holdOffset, 0f, 0f);
 
         }
     }

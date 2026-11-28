@@ -755,7 +755,7 @@ Transform:
   m_GameObject: {fileID: 7274139215743456433}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.2, z: 0}
+  m_LocalPosition: {x: 0, y: -0.1875, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -779,6 +779,8 @@ MonoBehaviour:
   maxBullets: 15
   shootSound: {fileID: 8300000, guid: 1fa3ebcb83e347738df9f553313f6aa7, type: 3}
   emptySound: {fileID: 8300000, guid: dc260e186ee5474db7cc4c8d18fafc98, type: 3}
+  jackpotSound: {fileID: 8300000, guid: cbd039e46e744c86881f99c465a31508, type: 3}
+  jackpotShootSound: {fileID: 8300000, guid: 5c816d9b87df400195e7a3894ef9604c, type: 3}
   nozzle: {fileID: 7274139217043249690}
   bulletPrefab:
   - {fileID: 5335997145801032325, guid: 5f3a7d3d0d02d6b4c87bb427fe1ad817, type: 3}

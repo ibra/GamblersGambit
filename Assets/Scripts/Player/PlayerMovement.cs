@@ -48,7 +48,6 @@ namespace Casino.Player
         {
             UpdateFacing();
 
-            // walking away from the aim direction plays the walk cycle in reverse
             bool backpedalling = Vector2.Dot(_input, _facing) < -0.1f;
 
             _animator.SetFloat("MoveX", _facing.x);
@@ -66,8 +65,6 @@ namespace Casino.Player
             float horizontalAim = Mathf.Abs(aim.x);
             float verticalAim = Mathf.Abs(aim.y);
 
-            // sprite clips can't blend, so snap to one of the four directions and only
-            // switch axis once the other one clearly dominates (no flicker on diagonals)
             bool facingHorizontal = _facing.x != 0f;
             if (facingHorizontal && verticalAim > horizontalAim + facingSwitchMargin)
                 facingHorizontal = false;

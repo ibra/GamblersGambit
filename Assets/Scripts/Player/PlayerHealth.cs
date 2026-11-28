@@ -1,3 +1,4 @@
+using Casino.General;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,6 +30,7 @@ namespace Casino.Player
             _health -= damage;
             if(!damageSound.isPlaying)
                 damageSound.Play();
+            CameraShake.Shake(0.2f, 0.1f);
             healthBar.fillAmount = _health / maxHealth;
             if (_health <= 0)
                 Die();

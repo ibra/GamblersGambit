@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Casino.Enemies;
 using UnityEngine;
 
@@ -8,7 +9,10 @@ namespace Casino.Bullets
         [SerializeField] public float damage = 5f;
         [SerializeField] public float speed;
 
+        public bool jackpot;
+
         protected bool Hit;
+        private readonly List<Enemy> _piercedEnemies = new List<Enemy>();
 
         protected virtual void OnEnable()
         {
@@ -27,6 +31,12 @@ namespace Casino.Bullets
 
             if (col.TryGetComponent(out Enemy enemy))
             {
+                if (jackpot)
+                {
+                    Pierce(enemy);
+                    return;
+                }
+
                 Hit = true;
                 enemy.TakeDamage(damage);
                 Destroy(gameObject);
@@ -36,6 +46,15 @@ namespace Casino.Bullets
                 Hit = true;
                 Destroy(gameObject);
             }
+        }
+
+        private void Pierce(Enemy enemy)
+        {
+            if (_piercedEnemies.Contains(enemy))
+                return;
+
+            _piercedEnemies.Add(enemy);
+            enemy.TakeDamage(damage);
         }
     }
 }

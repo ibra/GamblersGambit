@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Casino.Audio;
 using UnityEngine;
 
@@ -8,14 +9,17 @@ namespace Casino.Enemies
     {
         protected float Health;
         protected GameObject Player;
-        
+        private SpriteRenderer _spriteRenderer;
+
         [SerializeField] protected float damage;
         [SerializeField] protected float maxHealth;
         [SerializeField] protected AudioClip hitSound;
         [SerializeField] protected AudioClip deathSound;
+        [SerializeField] protected Color hitColor = new Color(1f, 0.45f, 0.45f);
 
         protected virtual void Awake()
         {
+            _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             Health = maxHealth;
         }
 
@@ -39,9 +43,21 @@ namespace Casino.Enemies
 
             Health -= damage;
             if(Health <= 0)
+            {
                 Die();
+            }
             else
+            {
                 AudioManager.PlaySound(hitSound);
+                StartCoroutine(HitFlash());
+            }
+        }
+
+        private IEnumerator HitFlash()
+        {
+            _spriteRenderer.color = hitColor;
+            yield return new WaitForSeconds(0.08f);
+            _spriteRenderer.color = Color.white;
         }
     }
 }

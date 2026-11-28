@@ -15,13 +15,20 @@ namespace Casino.Bullets
             
             SpawnSideBullet(spreadAngle);
             SpawnSideBullet(-spreadAngle);
+
+            if (!jackpot)
+                return;
+
+            SpawnSideBullet(spreadAngle * 2f);
+            SpawnSideBullet(-spreadAngle * 2f);
+            jackpot = false;
         }
 
         private void SpawnSideBullet(float angle)
         {
-            // spread is relative to the direction this bullet was fired in
             YellowBullet sideBullet = Instantiate(bulletPrefab, transform.position, transform.rotation * Quaternion.Euler(0, 0, angle)).GetComponent<YellowBullet>();
             sideBullet.recursive = true;
+            sideBullet.jackpot = false;
             sideBullet.damage = damage;
         }
     }

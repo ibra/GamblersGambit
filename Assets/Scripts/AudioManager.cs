@@ -32,12 +32,10 @@ namespace Casino.Audio
 
             if (instance == null)
             {
-                // no manager when a level is opened directly in the editor
                 AudioSource.PlayClipAtPoint(clip, Camera.main.transform.position, volume);
                 return;
             }
 
-            // the same clip stacking in a single frame only makes it louder
             if (instance._lastClip == clip && instance._lastClipFrame == Time.frameCount)
                 return;
 
