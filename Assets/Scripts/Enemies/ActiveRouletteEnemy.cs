@@ -1,3 +1,4 @@
+using Casino.Audio;
 using Casino.Enemies;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace Casino
         [SerializeField] private float maximumShootingCooldown;
         [SerializeField] private GameObject projectile;
         [SerializeField] private float bulletSpeed;
+        [SerializeField] private AudioClip shootSound;
 
         protected override void Start()
         {
@@ -27,6 +29,7 @@ namespace Casino
                 RouletteBullet projectileInstance = Instantiate(projectile, transform.position, Quaternion.Euler(new Vector3(0, 0, rotation))).GetComponent<RouletteBullet>();
                 projectileInstance.speed = bulletSpeed;
                 projectileInstance.damage = damage;
+                AudioManager.PlaySound(shootSound);
                 _currentShootingCooldown = maximumShootingCooldown;
             }
         }

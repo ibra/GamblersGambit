@@ -777,6 +777,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bulletText: {fileID: 7274139216371900556}
   maxBullets: 15
+  shootSound: {fileID: 8300000, guid: 1fa3ebcb83e347738df9f553313f6aa7, type: 3}
+  emptySound: {fileID: 8300000, guid: dc260e186ee5474db7cc4c8d18fafc98, type: 3}
   nozzle: {fileID: 7274139217043249690}
   bulletPrefab:
   - {fileID: 5335997145801032325, guid: 5f3a7d3d0d02d6b4c87bb427fe1ad817, type: 3}
@@ -787,14 +789,14 @@ MonoBehaviour:
   - {fileID: 5335997145801032325, guid: 7cda5963625cc8a479e6b3605e34dbc0, type: 3}
   - {fileID: 5335997145801032325, guid: 6740282ca4c277b49a3636962aacc116, type: 3}
   gunSprites:
-  - {fileID: 3206308105732406468, guid: d294810b75d212d4ca82adab751687df, type: 3}
-  - {fileID: -9145643268386402393, guid: d294810b75d212d4ca82adab751687df, type: 3}
   - {fileID: -6945405691701390089, guid: d294810b75d212d4ca82adab751687df, type: 3}
   - {fileID: -3515070661645926071, guid: d294810b75d212d4ca82adab751687df, type: 3}
   - {fileID: -9183663136501380013, guid: d294810b75d212d4ca82adab751687df, type: 3}
   - {fileID: 216912230901197601, guid: d294810b75d212d4ca82adab751687df, type: 3}
   - {fileID: -5593566080829953289, guid: d294810b75d212d4ca82adab751687df, type: 3}
   - {fileID: -1974981209737914105, guid: d294810b75d212d4ca82adab751687df, type: 3}
+  - {fileID: 3206308105732406468, guid: d294810b75d212d4ca82adab751687df, type: 3}
+  - {fileID: -9145643268386402393, guid: d294810b75d212d4ca82adab751687df, type: 3}
   reloadSound: {fileID: 2002308737}
   reloadTime: 0.8
   slotMachineUIImages:

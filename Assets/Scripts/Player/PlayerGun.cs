@@ -1,6 +1,6 @@
 using System.Collections;
 using System.Linq;
-using Casino.Bullets;
+using Casino.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,7 +24,8 @@ namespace Casino.Player
         [Header("Bullet Randomness")]
         private int _bulletType;
         [SerializeField] private GameObject[] bulletPrefab;
-        [SerializeField] private float jackpotDamageMultiplier = 2f;
+        [SerializeField] private AudioClip shootSound;
+        [SerializeField] private AudioClip emptySound;
 
         [Header("Gun")]
         [SerializeField] private Sprite[] gunSprites;
@@ -54,7 +55,8 @@ namespace Casino.Player
             {
                 slotMachineUIImages[i] = slotMachineUIAnimator[i].transform.GetComponent<Image>();
             }
-            GetRandomBulletType();
+            // the first magazine is rolled like any other, no shooting until the slots land
+            StartCoroutine(Reload());
         }
 
         private void Update()
@@ -76,15 +78,17 @@ namespace Casino.Player
 
             if (Input.GetMouseButtonDown(0))
             {
-                if (_bullets > 0)
+                if (_reloading)
                 {
-                    Bullet bullet = Instantiate(bulletPrefab[_bulletType], nozzle.position, nozzle.rotation).GetComponent<Bullet>();
-                    // bullet types 4-6 are the three of a kind rolls
-                    if (_bulletType > 3)
-                        bullet.damage *= jackpotDamageMultiplier;
+                    AudioManager.PlaySound(emptySound);
+                }
+                else if (_bullets > 0)
+                {
+                    Instantiate(bulletPrefab[_bulletType], nozzle.position, nozzle.rotation);
+                    AudioManager.PlaySound(shootSound);
                     _bullets--;
                 }
-                else if (_bullets <= 0 && !_reloading)
+                else
                 {
                     StartCoroutine(Reload());
                 }
@@ -199,8 +203,9 @@ namespace Casino.Player
             else                                        // Down-Right
                 sprite = gunSprites[7];
 
-            _spriteRenderer.sortingOrder =
-    (angle > 90f && angle < 270f) ? -1 : 4;
+            // the player sprite sits on order 4 and the tilemaps go up to 2,
+            // so the gun is only tucked behind the player while they face up
+            _spriteRenderer.sortingOrder = (angle > 45f && angle < 135f) ? 3 : 5;
 
             _spriteRenderer.sprite = sprite;
 

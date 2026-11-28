@@ -130,6 +130,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 0
   maxHealth: 500
+  wakeSound: {fileID: 8300000, guid: 583988d79f5f48ce94fc8abd04178879, type: 3}
   animationTriggerName: startSpin
   smokeObject: {fileID: 1020387360846168402, guid: 8034d84dec021c449a485ab70a167a9c, type: 3}
   enemies:

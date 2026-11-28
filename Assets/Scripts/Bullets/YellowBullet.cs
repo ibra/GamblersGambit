@@ -6,14 +6,15 @@ namespace Casino.Bullets
     {
         public bool recursive; 
         [SerializeField] private GameObject bulletPrefab;
+        [SerializeField] private float spreadAngle = 15f;
 
         private void Start()
         {
             if(recursive)
                 return;
             
-            SpawnSideBullet(35f);
-            SpawnSideBullet(-35f);
+            SpawnSideBullet(spreadAngle);
+            SpawnSideBullet(-spreadAngle);
         }
 
         private void SpawnSideBullet(float angle)

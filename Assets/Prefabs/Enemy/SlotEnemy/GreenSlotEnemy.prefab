@@ -132,6 +132,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 5
   maxHealth: 35
+  hitSound: {fileID: 8300000, guid: 54c40a3d8b124e93b102df6c828ca25a, type: 3}
+  deathSound: {fileID: 8300000, guid: e5b942db2acd4ed0834b0ff6420bd521, type: 3}
   speed: 0.7
 --- !u!50 &3697069424574145208
 Rigidbody2D:

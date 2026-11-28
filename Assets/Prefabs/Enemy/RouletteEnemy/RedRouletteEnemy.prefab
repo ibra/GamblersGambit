@@ -149,9 +149,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 5
   maxHealth: 30
+  hitSound: {fileID: 8300000, guid: 54c40a3d8b124e93b102df6c828ca25a, type: 3}
+  deathSound: {fileID: 8300000, guid: e5b942db2acd4ed0834b0ff6420bd521, type: 3}
   maximumShootingCooldown: 1
   projectile: {fileID: 232968418614187984, guid: 7ca0c8cbd83e23d41bb99e825d26e492, type: 3}
   bulletSpeed: 6
+  shootSound: {fileID: 8300000, guid: 1c8a422153f4477999574052bd7db777, type: 3}
 --- !u!58 &-3571688746871755108
 CircleCollider2D:
   m_ObjectHideFlags: 0

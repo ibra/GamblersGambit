@@ -7,7 +7,11 @@ namespace Casino.Audio
     public class AudioManager : MonoBehaviour
     {
         public static AudioManager instance;
-        
+
+        private AudioSource _sfxSource;
+        private AudioClip _lastClip;
+        private int _lastClipFrame;
+
         private void Awake()
         {
             if (instance != null)
@@ -17,7 +21,29 @@ namespace Casino.Audio
             }
             instance = this;
             DontDestroyOnLoad(gameObject);
+            _sfxSource = gameObject.AddComponent<AudioSource>();
             SceneManager.sceneLoaded += CheckForMenu;
+        }
+
+        public static void PlaySound(AudioClip clip, float volume = 1f)
+        {
+            if (clip == null)
+                return;
+
+            if (instance == null)
+            {
+                // no manager when a level is opened directly in the editor
+                AudioSource.PlayClipAtPoint(clip, Camera.main.transform.position, volume);
+                return;
+            }
+
+            // the same clip stacking in a single frame only makes it louder
+            if (instance._lastClip == clip && instance._lastClipFrame == Time.frameCount)
+                return;
+
+            instance._lastClip = clip;
+            instance._lastClipFrame = Time.frameCount;
+            instance._sfxSource.PlayOneShot(clip, volume);
         }
 
         private void OnDestroy()
